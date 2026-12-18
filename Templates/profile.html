@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile | SmartLead{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <h1>My Profile</h1>
+        <p>View and update your personal information.</p>
+    </div>
+</section>
+
+<div class="form-card profile-card">
+
+    <h2>Choose Your Avatar</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- Avatar Selection -->
+        <div class="avatar-selection">
+
+            <label class="avatar-option">
+
+                <input type="radio"
+                       name="avatar"
+                       value="male"
+                       {% if profile.avatar == 'male' %}checked{% endif %}>
+
+                <span class="avatar-image Male-avatar">
+    <img src="{% static 'images/Male.svg' %}" alt="Male avatar" width="120px" height="200px">
+</span>
+
+                <span>Male</span>
+
+            </label>
+
+            <label class="avatar-option">
+
+                <input type="radio"
+                       name="avatar"
+                       value="female"
+                       {% if profile.avatar == 'female' %}checked{% endif %}>
+
+                <span class="avatar-image female-avatar">
+    <img src="{% static 'images/female.svg' %}" alt="Female avatar" width="120px" height="200px">
+</span>
+
+                <span>Female</span>
+
+            </label>
+
+        </div>
+
+        <h2>{{ request.user.username }}</h2>
+        <p>{{ request.user.email }}</p>
+
+        <!-- Profile Details -->
+        {% for field in form %}
+
+            <div class="form-group">
+
+                <label>{{ field.label }}</label>
+
+                {{ field }}
+
+                {% if field.errors %}
+                    <small class="error">
+                        {{ field.errors }}
+                    </small>
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+        <button type="submit" class="btn">
+            Save Profile
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

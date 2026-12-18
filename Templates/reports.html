@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports | SmartLead{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <h1>Reports & Analytics</h1>
+        <p>Analyze your lead management performance.</p>
+    </div>
+</section>
+
+<!-- Summary Cards -->
+<section class="stats-grid">
+
+    <div class="stat-card">
+        <p>Total Leads</p>
+        <h2>{{ total_leads }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>Converted Leads</p>
+        <h2>{{ converted_leads }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>Lost Leads</p>
+        <h2>{{ lost_leads }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>Conversion Rate</p>
+        <h2>{{ conversion_rate }}%</h2>
+    </div>
+
+</section>
+
+<!-- Charts -->
+<section class="report-chart-grid">
+
+    <div class="chart-card">
+        <h2>Leads by Status</h2>
+        <canvas id="reportStatusChart"></canvas>
+    </div>
+
+    <div class="chart-card">
+        <h2>Leads by Priority</h2>
+        <canvas id="reportPriorityChart"></canvas>
+    </div>
+
+    <div class="chart-card monthly-chart">
+        <h2>Monthly Lead Creation</h2>
+        <canvas id="monthlyLeadChart"></canvas>
+    </div>
+
+</section>
+
+<!-- Safely pass Django data to JavaScript -->
+{{ report_data|json_script:"report-data" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const reportData = JSON.parse(
+        document.getElementById('report-data').textContent
+    );
+
+    // Status Chart
+    new Chart(document.getElementById('reportStatusChart'), {
+        type: 'bar',
+        data: {
+            labels: reportData.status_labels,
+            datasets: [{
+                label: 'Number of Leads',
+                data: reportData.status_values,
+                backgroundColor: '#6366f1',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 }
+                }
+            }
+        }
+    });
+
+    // Priority Chart
+    new Chart(document.getElementById('reportPriorityChart'), {
+        type: 'doughnut',
+        data: {
+            labels: reportData.priority_labels,
+            datasets: [{
+                data: reportData.priority_values,
+                backgroundColor: [
+                    '#22c55e',
+                    '#f59e0b',
+                    '#ef4444'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+    // Monthly Chart
+    new Chart(document.getElementById('monthlyLeadChart'), {
+        type: 'line',
+        data: {
+            labels: reportData.month_labels,
+            datasets: [{
+                label: 'Leads Created',
+                data: reportData.month_values,
+                borderColor: '#6366f1',
+                backgroundColor: 'rgba(99, 102, 241, 0.15)',
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 }
+                }
+            }
+        }
+    });
+
+});
+</script>
+
+{% endblock %}

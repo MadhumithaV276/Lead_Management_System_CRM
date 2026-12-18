@@ -1,0 +1,258 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | SmartLead{% endblock %}
+
+{% block content %}
+
+<!-- 1. Dashboard Heading -->
+<section class="page-heading">
+    <div>
+<h1>
+    Welcome, {{ request.user.first_name|default:request.user.username }}!
+</h1>
+        <p>Manage your leads and grow your business.</p>
+    </div>
+
+    <a href="{% url 'lead_create' %}" class="btn">+ Add New Lead</a>
+</section>
+
+
+<!-- 2. Summary Statistics -->
+<section class="stats-grid">
+
+    <div class="stat-card">
+        <p>Total Leads</p>
+        <h2>{{ total_leads }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>Pending Leads</p>
+        <h2>{{ pending_leads }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>Converted Leads</p>
+        <h2>{{ converted_leads }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>Conversion Rate</p>
+        <h2>{{ conversion_rate }}%</h2>
+    </div>
+
+</section>
+
+
+<!-- 3. Dashboard Charts -->
+<section class="chart-grid">
+
+    <div class="chart-card">
+        <h2>Lead Status Overview</h2>
+        <canvas id="statusChart"></canvas>
+    </div>
+
+    <div class="chart-card">
+        <h2>Lead Priority Overview</h2>
+        <canvas id="priorityChart"></canvas>
+    </div>
+
+</section>
+
+
+<!-- 4. Lead Status Statistics -->
+<section class="stats-grid">
+
+    <div class="stat-card">
+        <p>New Leads</p>
+        <h2>{{ new_leads }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>Contacted</p>
+        <h2>{{ contacted_leads }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>Interested</p>
+        <h2>{{ interested_leads }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>Converted</p>
+        <h2>{{ converted_leads }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>Lost</p>
+        <h2>{{ lost_leads }}</h2>
+    </div>
+
+</section>
+
+
+<!-- 5. Recently Added Leads -->
+<section class="panel">
+
+    <div class="panel-heading">
+        <h2>Recently Added Leads</h2>
+        <a href="{% url 'lead_list' %}">View all</a>
+    </div>
+
+    {% if recent_leads %}
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Company</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for lead in recent_leads %}
+                <tr>
+                    <td>{{ lead.name }}</td>
+
+                    <td>
+                        {{ lead.company|default:"—" }}
+                    </td>
+
+                    <td>
+                        <span class="status-badge status-{{ lead.status|lower }}">
+                            {{ lead.status }}
+                        </span>
+                    </td>
+
+                    <td>{{ lead.priority }}</td>
+
+                    <td>
+                        <a href="{% url 'lead_detail' lead.pk %}">
+                            View
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+        <p class="empty-state">
+            No leads added yet. Create your first lead!
+        </p>
+
+    {% endif %}
+
+</section>
+
+
+<!-- 6. Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<!-- 7. Chart JavaScript -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Lead Status Bar Chart
+    const statusCanvas = document.getElementById('statusChart');
+
+    if (statusCanvas) {
+        new Chart(statusCanvas, {
+            type: 'bar',
+
+            data: {
+                labels: [
+                    'New',
+                    'Contacted',
+                    'Interested',
+                    'Converted',
+                    'Lost'
+                ],
+
+                datasets: [{
+                    label: 'Number of Leads',
+
+                   data: [
+    Number("{{ new_leads|default:0 }}"),
+    Number("{{ contacted_leads|default:0 }}"),
+    Number("{{ interested_leads|default:0 }}"),
+    Number("{{ converted_leads|default:0 }}"),
+    Number("{{ lost_leads|default:0 }}")
+],
+
+                    backgroundColor: [
+                        '#6366f1',
+                        '#0ea5e9',
+                        '#f59e0b',
+                        '#22c55e',
+                        '#ef4444'
+                    ],
+
+                    borderRadius: 6
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+
+    // Lead Priority Doughnut Chart
+    const priorityCanvas = document.getElementById('priorityChart');
+
+    if (priorityCanvas) {
+        new Chart(priorityCanvas, {
+            type: 'doughnut',
+
+            data: {
+                labels: [
+                    'Low',
+                    'Medium',
+                    'High'
+                ],
+
+                datasets: [{
+                    data: [
+    Number("{{ low_priority|default:0 }}"),
+    Number("{{ medium_priority|default:0 }}"),
+    Number("{{ high_priority|default:0 }}")
+],
+
+                    backgroundColor: [
+                        '#22c55e',
+                        '#f59e0b',
+                        '#ef4444'
+                    ]
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+            
+        });
+    }
+});
+</script>
+
+{% endblock %}

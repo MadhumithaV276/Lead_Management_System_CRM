@@ -1,0 +1,98 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Calendar | SmartLead{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <h1>Follow-up Calendar</h1>
+        <p>View your scheduled lead follow-ups.</p>
+    </div>
+</section>
+
+<div class="calendar-card">
+
+    <div class="calendar-header">
+
+        <a href="?month={{ previous_month }}&year={{ previous_year }}">
+            ← Previous
+        </a>
+
+        <h2>{{ month_name }} {{ year }}</h2>
+
+        <a href="?month={{ next_month }}&year={{ next_year }}">
+            Next →
+        </a>
+
+    </div>
+
+    <table class="calendar-table">
+
+        <thead>
+            <tr>
+                <th>Sun</th>
+                <th>Mon</th>
+                <th>Tue</th>
+                <th>Wed</th>
+                <th>Thu</th>
+                <th>Fri</th>
+                <th>Sat</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for week in weeks %}
+            <tr>
+
+                {% for item in week %}
+
+                <td class="{% if item.day == today.day and month_name == today|date:'F' and year == today.year %}today{% endif %}">
+
+                    {% if item.day %}
+
+                        <strong>{{ item.day }}</strong>
+
+                        <!-- Scheduled Follow-ups -->
+
+                        {% for followup in item.followups %}
+
+                            <div class="calendar-event">
+                                {{ followup.lead.name }}
+
+                                {% if followup.is_completed %}
+                                    ✓ Completed
+                                {% endif %}
+                            </div>
+
+                        {% endfor %}
+
+                        <!-- Lead Form Follow-up Dates -->
+
+                        {% for lead in item.lead_dates %}
+
+                            <div class="calendar-event">
+                                {{ lead.name }}
+                                <small>(Lead date)</small>
+                            </div>
+
+                        {% endfor %}
+
+                    {% endif %}
+
+                </td>
+
+                {% endfor %}
+
+            </tr>
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

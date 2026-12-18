@@ -1,0 +1,75 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Candidate Dashboard | SmartLead{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <h1>Welcome, {{ request.user.username }}!</h1>
+        <p>Welcome to your SmartLead candidate dashboard.</p>
+    </div>
+
+    <a href="{% url 'lead_create' %}" class="btn">
+        + Add New Lead
+    </a>
+</section>
+
+<div class="dashboard-cards">
+
+    <div class="stat-card">
+        <h3>Total Leads</h3>
+        <h2>{{ total_leads }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <h3>New Leads</h3>
+        <h2>{{ new_leads }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <h3>Contacted</h3>
+        <h2>{{ contacted_leads }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <h3>Converted</h3>
+        <h2>{{ converted_leads }}</h2>
+    </div>
+
+</div>
+
+<h2>My Recent Leads</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Priority</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for lead in recent_leads %}
+        <tr>
+            <td>
+                <a href="{% url 'lead_detail' lead.pk %}">
+                    {{ lead.name }}
+                </a>
+            </td>
+            <td>{{ lead.email }}</td>
+            <td>{{ lead.status }}</td>
+            <td>{{ lead.priority }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">You have not added any leads yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'Base.html' %}
+
+{% block title %}Follow-up Reminders | SmartLead CRM{% endblock %}
+
+{% block content %}
+
+<div class="followup-page">
+
+    <div class="followup-heading">
+        <div>
+            <h1>Follow-up Reminders</h1>
+            <p>Manage your lead follow-up activities.</p>
+        </div>
+    </div>
+
+    <!-- Upcoming -->
+    <section class="followup-section">
+        <h2>Upcoming Follow-ups</h2>
+
+        {% for item in upcoming %}
+        <div class="followup-card">
+            <div>
+                <h3>{{ item.lead.name }}</h3>
+                <p>{{ item.notes|default:"No notes" }}</p>
+                <span>{{ item.follow_up_date|date:"d M Y, h:i A" }}</span>
+                {% if user.is_staff %}
+                    <p>Created by: {{ item.created_by.username }}</p>
+                {% endif %}
+            </div>
+
+            <form method="post" action="{% url 'followup_complete' item.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="complete-btn">
+                    Mark Completed
+                </button>
+            </form>
+        </div>
+        {% empty %}
+        <p class="empty-message">No upcoming follow-ups.</p>
+        {% endfor %}
+    </section>
+
+    <!-- Overdue -->
+    <section class="followup-section">
+        <h2>Overdue Follow-ups</h2>
+
+        {% for item in overdue %}
+        <div class="followup-card overdue-card">
+            <div>
+                <h3>{{ item.lead.name }}</h3>
+                <p>{{ item.notes|default:"No notes" }}</p>
+                <span>{{ item.follow_up_date|date:"d M Y, h:i A" }}</span>
+                {% if user.is_staff %}
+                    <p>Created by: {{ item.created_by.username }}</p>
+                {% endif %}
+            </div>
+
+            <form method="post" action="{% url 'followup_complete' item.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="complete-btn">
+                    Mark Completed
+                </button>
+            </form>
+        </div>
+        {% empty %}
+        <p class="empty-message">No overdue follow-ups.</p>
+        {% endfor %}
+    </section>
+
+    <!-- Completed -->
+    <section class="followup-section">
+        <h2>Completed Follow-ups</h2>
+
+        {% for item in completed %}
+        <div class="followup-card completed-card">
+            <div>
+                <h3>{{ item.lead.name }}</h3>
+                <p>{{ item.notes|default:"No notes" }}</p>
+                <span>{{ item.follow_up_date|date:"d M Y, h:i A" }}</span>
+            </div>
+
+            <span class="completed-label">Completed</span>
+        </div>
+        {% empty %}
+        <p class="empty-message">No completed follow-ups.</p>
+        {% endfor %}
+    </section>
+
+</div>
+
+{% endblock %}

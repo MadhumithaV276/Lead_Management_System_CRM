@@ -1,0 +1,138 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Candidate Leaderboard | SmartLead{% endblock %}
+
+{% block content %}
+
+<section class="page-heading">
+    <div>
+        <h1>🏆 Candidate Leaderboard</h1>
+        <p>Track candidate performance and celebrate achievements.</p>
+    </div>
+</section>
+
+<!-- Top Three Candidates -->
+<div class="leaderboard-podium">
+
+    {% for candidate in candidates|slice:":3" %}
+
+    <div class="podium-card rank-{{ forloop.counter }}">
+
+        <div class="podium-rank">
+            {% if forloop.counter == 1 %}
+                🥇
+            {% elif forloop.counter == 2 %}
+                🥈
+            {% else %}
+                🥉
+            {% endif %}
+        </div>
+
+        <div class="podium-avatar">
+            {% if candidate.smartlead_profile.avatar == 'female' %}
+                👩🏻‍💼
+            {% else %}
+                👨🏻‍💼
+            {% endif %}
+        </div>
+
+        <h3>{{ candidate.username }}</h3>
+
+        <p>{{ candidate.converted_leads }} Converted Leads</p>
+
+        <strong>{{ candidate.conversion_rate }}%</strong>
+        <small>Conversion Rate</small>
+
+    </div>
+
+    {% empty %}
+
+    <p>No candidate records available.</p>
+
+    {% endfor %}
+
+</div>
+
+<!-- Complete Ranking -->
+<div class="leaderboard-table-card">
+
+    <h2>Candidate Performance Rankings</h2>
+
+    <div class="table-responsive">
+        <table class="lead-table">
+
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Candidate</th>
+                    <th>Total Leads</th>
+                    <th>Converted</th>
+                    <th>Conversion Rate</th>
+                    <th>Achievements</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for candidate in candidates %}
+
+                <tr>
+                    <td>
+                        {% if forloop.counter == 1 %}
+                            🥇 1st
+                        {% elif forloop.counter == 2 %}
+                            🥈 2nd
+                        {% elif forloop.counter == 3 %}
+                            🥉 3rd
+                        {% else %}
+                            {{ forloop.counter }}
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <strong>{{ candidate.username }}</strong>
+                    </td>
+
+                    <td>{{ candidate.total_leads }}</td>
+
+                    <td>{{ candidate.converted_leads }}</td>
+
+                    
+<td>
+    <div class="performance-rate">
+        <div class="performance-progress">
+            <div class="performance-fill"
+                 data-rate="{{ candidate.conversion_rate }}">
+            </div>
+        </div>
+
+        <span>{{ candidate.conversion_rate }}%</span>
+    </div>
+</td>
+
+                    <td>
+                        {% for badge in candidate.achievements %}
+                            <span class="achievement-badge">{{ badge }}</span>
+                        {% empty %}
+                            <span class="no-achievement">No badges yet</span>
+                        {% endfor %}
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="6">No candidates found.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

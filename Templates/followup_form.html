@@ -1,0 +1,48 @@
+{% extends 'Base.html' %}
+
+{% block title %}Add Follow-up | SmartLead CRM{% endblock %}
+
+{% block content %}
+
+<div class="followup-form-page">
+
+    <div class="form-panel">
+        <h1>Add Follow-up Reminder</h1>
+
+        <p class="form-description">
+            Schedule your next contact with {{ lead.name }}.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="{{ form.follow_up_date.id_for_label }}">
+                    Follow-up Date and Time
+                </label>
+                {{ form.follow_up_date }}
+                {{ form.follow_up_date.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.notes.id_for_label }}">
+                    Reminder Notes
+                </label>
+                {{ form.notes }}
+                {{ form.notes.errors }}
+            </div>
+
+            <button type="submit" class="save-followup-btn">
+                Save Reminder
+            </button>
+
+            <a href="{% url 'followup_list' %}" class="cancel-followup-btn">
+                Cancel
+            </a>
+
+        </form>
+    </div>
+
+</div>
+
+{% endblock %}

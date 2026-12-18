@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Lead | SmartLead{% endblock %}
+
+{% block content %}
+
+<section class="panel confirm-panel">
+    <h1>Delete Lead</h1>
+
+    <p>
+        Are you sure you want to delete
+        <strong>{{ lead.name }}</strong>?
+    </p>
+
+    <p class="muted">
+        This action cannot be undone.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <button type="submit" class="btn btn-danger">
+            Yes, Delete
+        </button>
+
+        <a href="{% url 'lead_detail' lead.pk %}"
+           class="btn btn-light">
+            Cancel
+        </a>
+    </form>
+</section>
+
+{% endblock %}

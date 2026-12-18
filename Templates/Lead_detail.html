@@ -1,0 +1,127 @@
+ {% extends 'Base.html' %}
+{% load static %}
+
+{% block title %}Lead Details | SmartLead CRM{% endblock %}
+
+{% block content %}
+
+<div class="lead-detail-page">
+
+    <div class="page-heading">
+        <h1>Lead Details</h1>
+        <p>View lead information and activity history.</p>
+    </div>
+
+    <!-- Lead Information -->
+     <a href="{% url 'followup_create' lead.pk %}" class="back-btn">
+    + Add Follow-up
+</a>
+    <div class="detail-card">
+        <h2>{{ lead.name }}</h2>
+
+        <div class="detail-grid">
+            <div>
+                <strong>Email</strong>
+                <p>{{ lead.email }}</p>
+            </div>
+
+            <div>
+                <strong>Phone</strong>
+                <p>{{ lead.phone }}</p>
+            </div>
+
+            <div>
+                <strong>Company</strong>
+                <p>{{ lead.company|default:"Not provided" }}</p>
+            </div>
+
+            <div>
+                <strong>Source</strong>
+                <p>{{ lead.source }}</p>
+            </div>
+
+            <div>
+                <strong>Status</strong>
+                <p>{{ lead.status }}</p>
+            </div>
+
+            <div>
+                <strong>Priority</strong>
+                <p>{{ lead.priority }}</p>
+            </div>
+
+            <div>
+                <strong>Lead Score</strong>
+                <p>{{ lead.lead_score }}/100</p>
+            </div>
+
+            <div>
+                <strong>Follow-up Date</strong>
+                <p>{{ lead.follow_up_date|default:"Not scheduled" }}</p>
+            </div>
+        </div>
+
+        <div class="notes">
+            <strong>Notes</strong>
+            <p>{{ lead.notes|default:"No notes available." }}</p>
+        </div>
+    </div>
+
+    <!-- Activity Timeline -->
+    <div class="timeline-card">
+
+        <h2>Activity Timeline</h2>
+        <p class="timeline-subtitle">History of actions performed on this lead.</p>
+
+        {% if activities %}
+
+            <div class="timeline">
+
+                {% for activity in activities %}
+
+                    <div class="timeline-item">
+
+                        <div class="timeline-dot"></div>
+
+                        <div class="timeline-content">
+
+                            <h3>{{ activity.action }}</h3>
+
+                            <p>{{ activity.description }}</p>
+
+                            <div class="timeline-meta">
+                                <span>
+                                    <strong>By:</strong>
+                                    {% if activity.user %}
+                                        {{ activity.user.username }}
+                                    {% else %}
+                                        System
+                                    {% endif %}
+                                </span>
+
+                                <span>
+                                    {{ activity.created_at|date:"d M Y, h:i A" }}
+                                </span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <p class="no-activity">No activities recorded yet.</p>
+
+        {% endif %}
+
+    </div>
+
+    <a href="{% url 'lead_list' %}" class="back-btn">← Back to Leads</a>
+
+</div>
+
+{% endblock %}
